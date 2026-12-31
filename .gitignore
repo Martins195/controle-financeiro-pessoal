@@ -1,0 +1,14 @@
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos do editor
+.vscode/
+.idea/
+
+# Dependências e logs
+node_modules/
+*.log
+
+# Variáveis de ambiente e segredos (nunca subir)
+.env
