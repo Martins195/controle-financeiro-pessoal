@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
@@ -26,6 +26,7 @@
     </div>
     <div class="hero-actions">
       <button class="btn lime" id="heroAdd" type="button">+ Novo lançamento</button>
+      <button class="btn ghost-light" id="heroTutorial" type="button">Ver tutorial</button>
       <button class="btn ghost-light" id="heroExport" type="button">Exportar backup</button>
     </div>
   </div>
@@ -69,7 +70,7 @@
       <strong id="kpiPending">R$ 0,00</strong><span id="kpiPendingSub"></span></div>
   </div>
 
-  <div class="grid2">
+  <div class="grid2" id="chartCard">
     <div class="card">
       <h3>Últimos 6 meses</h3>
       <p class="sub">Receitas contra despesas, mês a mês.</p>
@@ -93,7 +94,7 @@
 
 <!-- LANÇAMENTOS -->
 <section class="view" id="view-tx">
-  <div class="card">
+  <div class="card" id="txFormCard">
     <h3 id="formTitle">Novo lançamento</h3>
     <p class="sub">Registra uma receita ou despesa. Dá pra repetir todo mês (aluguel, assinatura, mesada…).</p>
     <form class="tx" id="txForm">
@@ -146,7 +147,7 @@
     </form>
   </div>
 
-  <div class="card">
+  <div class="card" id="txListCard">
     <div class="toolbar">
       <h3 style="margin:0">Todos os lançamentos</h3><span class="spacer"></span>
       <button class="btn small" type="button" id="exportCsv">Exportar CSV</button>
@@ -174,12 +175,12 @@
 <!-- ORÇAMENTOS E METAS -->
 <section class="view" id="view-budget">
   <div class="grid2">
-    <div class="card">
+    <div class="card" id="budgetCard">
       <h3>Orçamento por categoria</h3>
       <p class="sub">Define um teto mensal pra cada categoria e acompanha o quanto já foi usado no mês selecionado. Edita o valor e aperta Enter.</p>
       <div id="budgetList"></div>
     </div>
-    <div>
+    <div id="goalsCol">
       <div class="card">
         <h3>Nova meta</h3>
         <p class="sub">Um objetivo com valor: notebook, curso, reserva de emergência…</p>
@@ -310,9 +311,46 @@
 </footer>
 </div>
 
+<!-- Realzinho: mascote e tutorial guiado -->
+<div class="tour-launcher" id="tourLauncher">
+  <div class="greet" id="tourGreet" hidden>
+    <p><b>Oi! Eu sou o Realzinho.</b><br>Quer um tour rapidinho pra aprender a usar o site?</p>
+    <div class="row">
+      <button class="btn small primary" type="button" id="greetStart">Bora!</button>
+      <button class="btn small" type="button" id="greetLater">Agora não</button>
+    </div>
+  </div>
+  <button class="coin-btn" type="button" id="coinBtn" aria-label="Abrir o tutorial com o Realzinho">
+    <span id="launcherCoin"></span>
+    <span class="coin-label">Tutorial</span>
+  </button>
+</div>
+
+<div class="tour-overlay" id="tourOverlay" hidden></div>
+<div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" hidden>
+  <div class="confetti" id="tourConfetti" aria-hidden="true"></div>
+  <div class="tour-main">
+    <div class="tour-coin" id="tourCoin" aria-hidden="true"></div>
+    <div class="tour-copy" id="tourCopy">
+      <h3 id="tourTitle"></h3>
+      <p id="tourText" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="tour-meta">
+    <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+    <span class="tour-count" id="tourCount"></span>
+  </div>
+  <div class="tour-actions">
+    <button class="tour-skip" type="button" id="tourSkip">Pular tutorial</button>
+    <span class="spacer"></span>
+    <button class="btn small" type="button" id="tourBack">Voltar</button>
+    <button class="btn small primary" type="button" id="tourNext">Próximo</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
-  <script src="js/script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

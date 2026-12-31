@@ -187,3 +187,158 @@ footer a{color:var(--brand);font-weight:800}
   .kpi strong{font-size:1.05rem}
   header.hero{padding:20px 16px}
 }
+
+/* ---------- Realzinho, a moedinha do tutorial ---------- */
+.tour-launcher{position:fixed;right:16px;z-index:56;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.greet{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 5px 18px;
+  padding:14px 16px;max-width:272px;box-shadow:0 16px 40px rgba(10,35,20,.22);animation:fade .3s ease}
+.greet p{margin:0 0 10px;line-height:1.5;font-size:.94rem}
+.greet .row{display:flex;gap:8px;flex-wrap:wrap}
+.coin-btn{width:78px;height:78px;border-radius:50%;border:3px solid #c98a0e;background:#ffd968;
+  padding:3px;position:relative;box-shadow:0 12px 28px rgba(120,80,0,.35);animation:bob 2.6s ease-in-out infinite}
+.coin-btn svg{width:100%;height:100%;display:block;overflow:visible}
+.coin-btn .coin-label{position:absolute;left:50%;transform:translateX(-50%);bottom:-11px;background:var(--ink);
+  color:var(--bg);font-size:.72rem;font-weight:800;padding:3px 11px;border-radius:999px;white-space:nowrap}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* Cada passo do tutorial tem pose, expressão e gesto próprios.
+   O movimento é em rajadas com pausa (acena e descansa, fala e segura a pose),
+   pra parecer vivo sem ficar balançando sem parar. */
+.coin-svg{overflow:visible}
+.coin-svg .coin-body{transform-box:view-box;transform-origin:60px 104px}
+.coin-svg .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.coin-svg .arm-l,.coin-svg .arm-r{transform-box:view-box}
+.coin-svg .arm-l{transform-origin:28px 66px}
+.coin-svg .arm-r{transform-origin:92px 64px}
+.coin-svg .leg-l,.coin-svg .leg-r{transform-box:view-box}
+.coin-svg .leg-l{transform-origin:48px 94px}
+.coin-svg .leg-r{transform-origin:72px 94px}
+
+/* corpo: um balanço diferente por pose */
+.coin-svg.pose-wave .coin-body{animation:bodySway 2.6s ease-in-out infinite}
+.coin-svg.pose-present .coin-body{animation:bodyPresent 1.9s ease-in-out infinite alternate}
+.coin-svg.pose-chart .coin-body{animation:bodySway 2.4s ease-in-out infinite alternate}
+.coin-svg.pose-write .coin-body{animation:bodyWrite 1.3s ease-in-out infinite alternate}
+.coin-svg.pose-search .coin-body{animation:bodyScan 3.8s ease-in-out infinite}
+.coin-svg.pose-guard .coin-body{animation:bodyPlant 2.4s ease-in-out infinite}
+.coin-svg.pose-goal .coin-body{animation:bodyHop 1.5s ease-in-out infinite}
+.coin-svg.pose-analyze .coin-body{animation:bodyNod 3s ease-in-out infinite}
+.coin-svg.pose-celebrate .coin-body{animation:bodyJump .62s ease-in-out 5}
+@keyframes bodySway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-2px)}}
+@keyframes bodyPresent{from{transform:rotate(-2.5deg)}to{transform:rotate(1deg) translateY(-2.5px)}}
+@keyframes bodyWrite{from{transform:rotate(1.5deg)}to{transform:rotate(3deg) translateY(1.5px)}}
+@keyframes bodyScan{0%,28%{transform:rotate(-3.5deg)}52%,82%{transform:rotate(3.5deg)}100%{transform:rotate(-3.5deg)}}
+@keyframes bodyPlant{0%,70%,100%{transform:scaleY(1)}12%{transform:scaleY(.965) translateY(1.5px)}26%{transform:scaleY(1.01)}}
+@keyframes bodyHop{0%,55%,100%{transform:translateY(0) scale(1,1)}
+  12%{transform:translateY(2px) scale(1.05,.93)}32%{transform:translateY(-8px) rotate(-3deg) scale(.97,1.04)}
+  46%{transform:translateY(0) scale(1.04,.95)}}
+@keyframes bodyNod{0%,100%{transform:rotate(2.5deg)}45%,60%{transform:rotate(4deg) translateY(1.5px)}}
+@keyframes bodyJump{0%,100%{transform:translateY(0) scale(1.04,.94)}
+  45%{transform:translateY(-11px) rotate(-4deg) scale(.96,1.05)}70%{transform:translateY(-6px) rotate(4deg)}}
+
+/* braços: gesto com intenção em cada passo */
+.coin-svg.pose-wave .arm-r{animation:waveArm 2.6s ease-in-out infinite}
+.coin-btn .coin-svg.pose-wave .arm-r{animation-duration:4.6s}
+@keyframes waveArm{0%,62%,100%{transform:rotate(0)}14%{transform:rotate(-20deg)}28%{transform:rotate(9deg)}
+  42%{transform:rotate(-20deg)}54%{transform:rotate(6deg)}}
+.coin-svg.pose-present .arm-r{animation:pointTap 1.7s ease-in-out infinite}
+@keyframes pointTap{0%,58%,100%{transform:translateY(0)}18%,38%{transform:translateY(-4.5px)}}
+.coin-svg.pose-present .arm-l{animation:presentOpen 1.9s ease-in-out infinite alternate}
+@keyframes presentOpen{from{transform:rotate(-3deg)}to{transform:rotate(5deg)}}
+.coin-svg.pose-chart .arm-l,.coin-svg.pose-chart .arm-r{animation:holdSway 2.4s ease-in-out infinite alternate}
+@keyframes holdSway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.coin-svg.pose-write .arm-r,.coin-svg.pose-write .pencil-scribble{animation:scribble .42s ease-in-out infinite alternate}
+@keyframes scribble{from{transform:translate(0,0)}to{transform:translate(3.2px,1.6px)}}
+.coin-svg.pose-search .arm-r,.coin-svg.pose-search .lens-sway{animation:scanMove 3.8s ease-in-out infinite}
+@keyframes scanMove{0%,28%{transform:translateX(-2.5px)}52%,82%{transform:translateX(2.5px)}100%{transform:translateX(-2.5px)}}
+.coin-svg.pose-search .gaze{animation:gazeScan 3.8s ease-in-out infinite}
+@keyframes gazeScan{0%,28%{transform:translate(-2.6px,0)}52%,82%{transform:translate(2.6px,0)}100%{transform:translate(-2.6px,0)}}
+.coin-svg.pose-goal .arm-l{animation:fistPump 1.5s ease-in-out infinite}
+@keyframes fistPump{0%,58%,100%{transform:translateY(0)}16%,38%{transform:translateY(-6px)}}
+.coin-svg.pose-analyze .arm-r{animation:adjustGlasses 3s ease-in-out infinite}
+@keyframes adjustGlasses{0%,55%,100%{transform:translate(0,0)}18%,38%{transform:translate(-1.6px,-2.6px)}}
+.coin-svg.pose-celebrate .arm-l{animation:flapL .62s ease-in-out 5}
+.coin-svg.pose-celebrate .arm-r{animation:flapR .62s ease-in-out 5}
+@keyframes flapL{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+@keyframes flapR{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+.coin-svg.pose-celebrate .leg-l{animation:kickL .62s ease-in-out 5}
+.coin-svg.pose-celebrate .leg-r{animation:kickR .62s ease-in-out 5}
+.coin-svg.pose-goal .leg-r{animation:kickR 1.5s ease-in-out infinite}
+@keyframes kickL{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg)}}
+@keyframes kickR{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+
+/* objetos de cada pose */
+.coin-svg .sparkle{transform-box:fill-box;transform-origin:center;animation:sparklePulse 1.9s ease-in-out infinite}
+@keyframes sparklePulse{0%,100%{transform:scale(.55) rotate(0);opacity:.45}50%{transform:scale(1.1) rotate(24deg);opacity:1}}
+.coin-svg .bar-grow{transform-box:fill-box;transform-origin:50% 100%;
+  animation:barGrow .75s cubic-bezier(.2,1.45,.4,1) both}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.coin-svg .paper-line{stroke-dasharray:42;stroke-dashoffset:42;animation:drawLine .8s ease forwards}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.coin-svg .shield-thump{transform-box:fill-box;transform-origin:center;animation:shieldThump 2.4s ease-in-out infinite}
+@keyframes shieldThump{0%,72%,100%{transform:scale(1)}12%{transform:scale(1.055)}26%{transform:scale(.99)}}
+.coin-svg .flag-wave{transform-box:fill-box;transform-origin:0% 50%;animation:flagWave 1.05s ease-in-out infinite alternate}
+@keyframes flagWave{from{transform:scaleX(.9) skewY(-3deg)}to{transform:scaleX(1.04) skewY(3.5deg)}}
+.coin-svg .paper-flutter{transform-box:view-box;transform-origin:17px 92px;animation:paperFlutter 3s ease-in-out infinite}
+@keyframes paperFlutter{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.6deg)}}
+.coin-svg .star-eye{transform-box:fill-box;transform-origin:center;animation:starTwinkle 1.5s ease-in-out infinite}
+@keyframes starTwinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.16) rotate(10deg)}}
+.coin-svg .point-ring{transform-box:fill-box;transform-origin:center;animation:ringPulse 1.7s ease-out infinite}
+@keyframes ringPulse{0%{transform:scale(.45);opacity:.9}70%,100%{transform:scale(1.5);opacity:0}}
+
+/* boca: fala em rajada ao trocar de passo, depois segura a expressão da pose */
+.coin-svg .mouth-talk{display:none;transform-box:fill-box;transform-origin:center}
+.talking .coin-svg .mouth-base{display:none}
+.talking .coin-svg .mouth-talk{display:block;animation:talkFlap .17s ease-in-out 6 alternate}
+@keyframes talkFlap{from{transform:scaleY(.32)}to{transform:scaleY(1.18)}}
+.coin-btn:hover svg{animation:coinHop .55s ease}
+.coin-btn:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+@keyframes coinHop{35%{transform:translateY(-7px) rotate(-5deg)}65%{transform:translateY(1px) scale(1.04,.94)}}
+
+.tour-overlay{position:fixed;inset:0;z-index:65;background:transparent}
+.tour-highlight{position:relative!important;z-index:66!important;
+  box-shadow:0 0 0 4px var(--lime),0 0 0 9999px rgba(3,18,10,.58)!important}
+.tour-card{position:fixed;z-index:80;right:16px;width:min(448px,calc(100vw - 24px));
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 24px 60px rgba(5,25,14,.4);padding:18px;max-height:calc(100dvh - 28px);overflow:auto}
+.tour-main{display:flex;gap:14px;align-items:flex-start}
+.tour-coin{width:104px;flex:none}
+.tour-coin svg{width:100%;height:auto;display:block;overflow:visible}
+/* entrada do Realzinho a cada passo: pula pra frente, volta deslizando, gira no final */
+.tour-coin.pop{animation:coinPop .52s cubic-bezier(.2,1.5,.35,1)}
+.tour-coin.pop-back{animation-name:coinPopBack}
+.tour-coin.pop-big{animation:coinPopBig .72s cubic-bezier(.2,1.45,.35,1)}
+@keyframes coinPop{from{opacity:0;transform:translate(14px,16px) scale(.55) rotate(-11deg)}
+  60%{opacity:1;transform:translateY(-4px) scale(1.07) rotate(3deg)}to{opacity:1;transform:none}}
+@keyframes coinPopBack{from{opacity:0;transform:translate(-14px,10px) scale(.6) rotate(11deg)}
+  60%{opacity:1;transform:translateY(-3px) scale(1.05) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes coinPopBig{from{opacity:0;transform:translateY(18px) scale(.4) rotate(-160deg)}
+  58%{opacity:1;transform:translateY(-8px) scale(1.13) rotate(7deg)}to{opacity:1;transform:none}}
+.tour-copy{flex:1;min-width:0}
+.tour-copy.swap{animation:copySwap .42s ease}
+.tour-copy.swap-back{animation-name:copySwapBack}
+@keyframes copySwap{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes copySwapBack{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.tour-copy h3{margin:2px 0 6px;font-size:1.12rem}
+.tour-copy p{margin:0;color:var(--muted);line-height:1.55;font-size:.95rem}
+.tour-copy p b{color:var(--ink)}
+.tour-meta{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
+.tour-dots{display:flex;gap:5px}
+.tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+.tour-dots i.on{background:var(--brand)}
+.tour-count{color:var(--muted);font-size:.8rem;font-weight:800}
+.tour-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tour-actions .spacer{flex:1}
+.tour-skip{background:none;border:0;color:var(--muted);font-weight:800;padding:8px 4px;text-decoration:underline}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:22px}
+.confetti i{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;animation:confetti-fall 1.7s ease-in forwards}
+@keyframes confetti-fall{to{transform:translateY(340px) rotate(560deg);opacity:0}}
+@media (max-width:520px){
+  .tour-card{right:12px;left:12px;width:auto;padding:15px}
+  .tour-coin{width:78px}
+  .coin-btn{width:66px;height:66px}
+  .greet{max-width:240px}
+}

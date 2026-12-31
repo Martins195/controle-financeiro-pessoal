@@ -415,14 +415,14 @@ $("goalForm").addEventListener("submit", function(e){
   e.target.reset(); render(); toast("Meta criada. Bora guardar.");
 });
 
-function switchView(name){
+function switchView(name, keepScroll){
   Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function(b){
     b.setAttribute("aria-selected", b.getAttribute("data-view")===name ? "true" : "false");
   });
   Array.prototype.forEach.call(document.querySelectorAll("section.view"), function(s){
     s.classList.toggle("active", s.id==="view-"+name);
   });
-  window.scrollTo({top:0, behavior:"smooth"});
+  if(!keepScroll) window.scrollTo({top:0, behavior:"smooth"});
 }
 Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function(b){
   b.addEventListener("click", function(){ switchView(b.getAttribute("data-view")); });
@@ -518,6 +518,289 @@ $("copySummary").addEventListener("click", function(){
       function(){ toast("Não consegui copiar automaticamente."); });
   } else toast("Cópia não disponível neste navegador.");
 });
+
+/* ---------- Realzinho: tutorial guiado ---------- */
+/* O Realzinho tem uma pose desenhada pra cada passo do tutorial:
+   braços, expressão, direção do olhar e um objeto que combina com o assunto. */
+function sparkle(x, y, s, color, delay){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')">'
+    + '<path class="sparkle" style="animation-delay:'+delay+'s" fill="'+color+'" '
+    + 'd="M0 -8 Q1.7 -1.7 8 0 Q1.7 1.7 0 8 Q-1.7 1.7 -8 0 Q-1.7 -1.7 0 -8 Z"/></g>';
+}
+function hand(x, y, r){
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+(r||6.5)+'" fill="#ffd968" stroke="#c98a0e" stroke-width="2.5"/>';
+}
+var POSES = {
+  /* acenando, olhinho feliz */
+  wave: {armL:"M28 66Q14 72 12 84", handL:[12,86], armR:"M92 64Q106 58 110 44", handR:[111,41],
+    eyes:"happy", brows:"up", mouth:"grin",
+    propFront: sparkle(15,24,.8,"#b8e62e",0) + sparkle(105,15,.65,"#f0a83c",.5) + sparkle(114,70,.55,"#0c7a4d",1)},
+  /* apontando pra cima, apresentando os números */
+  present: {armL:"M28 66Q11 68 7 56", handL:[6,53], armR:"M92 64Q107 54 105 36", handR:[105,33],
+    extraArmR:'<path d="M105 33V24" stroke="#c98a0e" stroke-width="5" stroke-linecap="round"/>',
+    eyes:"normal", gaze:[0,-2.2], brows:"up", mouth:"smile",
+    propFront:'<circle class="point-ring" cx="105" cy="19" r="8.5" fill="none" stroke="#b8e62e" stroke-width="3"/>'
+      + sparkle(105,19,.7,"#b8e62e",0)},
+  /* segurando um quadro com as barrinhas crescendo */
+  chart: {armL:"M28 66Q16 78 30 94", handL:[31,95], armR:"M92 64Q104 78 90 94", handR:[89,95],
+    eyes:"normal", gaze:[0,1.6], brows:"up", mouth:"grin", bowtie:false,
+    propFront:'<rect x="30" y="80" width="60" height="29" rx="5" fill="#ffffff" stroke="#263238" stroke-width="3"/>'
+      + '<rect class="bar-grow" style="animation-delay:0s" x="39" y="94" width="8" height="9" rx="2" fill="#0c7a4d"/>'
+      + '<rect class="bar-grow" style="animation-delay:.12s" x="52" y="88" width="8" height="15" rx="2" fill="#d64541"/>'
+      + '<rect class="bar-grow" style="animation-delay:.24s" x="65" y="85" width="8" height="18" rx="2" fill="#f0a83c"/>'
+      + '<rect class="bar-grow" style="animation-delay:.36s" x="78" y="91" width="8" height="12" rx="2" fill="#2563eb"/>'
+      + '<path d="M36 103H84" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/>'
+      + hand(31,95,6) + hand(89,95,6)},
+  /* escrevendo no papelzinho, língua de fora de concentração */
+  write: {armL:"M28 66Q16 80 32 92", handL:[33,94], armR:"M92 64Q103 81 85 90", handR:[83,91],
+    eyes:"normal", gaze:[1.6,2], brows:"concentrated", mouth:"tongue", bowtie:false,
+    propFront:'<g transform="rotate(-4 58 97)"><rect x="32" y="83" width="52" height="30" rx="4" fill="#ffffff" stroke="#263238" stroke-width="3"/>'
+      + '<path class="paper-line" style="animation-delay:.15s" d="M39 92h24" stroke="#9db3a5" stroke-width="3" stroke-linecap="round"/>'
+      + '<path class="paper-line" style="animation-delay:.45s" d="M39 99h30" stroke="#9db3a5" stroke-width="3" stroke-linecap="round"/>'
+      + '<path class="paper-line" style="animation-delay:.75s" d="M39 106h18" stroke="#9db3a5" stroke-width="3" stroke-linecap="round"/>'
+      + '<path class="paper-line" style="animation-delay:1s" d="M65 104l4 4 7-8" fill="none" stroke="#0c7a4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
+      + hand(33,94,6)
+      + '<g class="pencil-scribble"><g transform="translate(83 91) rotate(40)">'
+      + '<rect x="-3.4" y="-25" width="6.8" height="20" rx="1.5" fill="#0c7a4d" stroke="#07351f" stroke-width="1.6"/>'
+      + '<rect x="-3.2" y="-28" width="6.4" height="4.5" rx="1.5" fill="#ff8a7a" stroke="#d96a5a" stroke-width="1.2"/>'
+      + '<polygon points="-3.2,-5 3.2,-5 0,3.5" fill="#ffe3b3" stroke="#b97d0a" stroke-width="1.4"/>'
+      + '<polygon points="-1.3,-1.4 1.3,-1.4 0,3.5" fill="#263238"/></g>' + hand(83,91,6) + '</g>'},
+  /* procurando com a lupa, olhar varrendo de um lado pro outro */
+  search: {armL:"M28 66Q12 74 20 86", handL:[21,87], armR:"M92 64Q105 66 107 72", handR:[108,74],
+    eyes:"normal", gaze:[0,0], brows:"up", mouth:"ooh",
+    propFront:'<g class="lens-sway"><path d="M103 56L108 73" stroke="#263238" stroke-width="6.5" stroke-linecap="round"/>'
+      + '<circle cx="98" cy="42" r="16.5" fill="rgba(165,220,255,.38)" stroke="#263238" stroke-width="4"/>'
+      + '<path d="M89 34Q93 29 99 28" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>'
+      + hand(108,74,6) + '</g>'},
+  /* escudo na frente: daqui o orçamento não passa */
+  guard: {armL:"M28 66Q14 80 36 92", handL:[38,94], armR:"M92 64Q106 80 84 92", handR:[82,94],
+    eyes:"normal", gaze:[0,0], brows:"determined", mouth:"determined", bowtie:false, legs:"planted",
+    propFront:'<g class="shield-thump"><path d="M60 75 L83 82 V97 Q83 112 60 119 Q37 112 37 97 V82 Z" fill="#0c7a4d" stroke="#07351f" stroke-width="3"/>'
+      + '<path d="M60 81 L77 86.5 V97 Q77 108 60 113.5 Q43 108 43 97 V86.5 Z" fill="none" stroke="#b8e62e" stroke-width="2.5"/>'
+      + '<polyline points="50,97 57,104 71,89" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>'
+      + hand(38,94,6) + hand(82,94,6) + '</g>'},
+  /* bandeirinha da meta levantada, olhinho de estrela */
+  goal: {armL:"M28 66Q12 60 10 46", handL:[10,43], armR:"M92 64Q104 56 104 43", handR:[104,41],
+    eyes:"star", brows:"up", mouth:"grin", legs:"kick",
+    propBack:'<path d="M104 42V9" stroke="#7a4d05" stroke-width="4" stroke-linecap="round"/>'
+      + '<g class="flag-wave"><path d="M104 7 Q119 2 128 10 Q119 18 104 21 Z" fill="#0c7a4d"/>'
+      + '<polygon points="114,7 115.6,10.4 119.3,10.9 116.6,13.4 117.3,17.1 114,15.2 110.7,17.1 111.4,13.4 108.7,10.9 112.4,10.4" fill="#ffffff"/></g>',
+    propFront: sparkle(17,20,.7,"#b8e62e",.2) + sparkle(30,36,.5,"#f0a83c",.8) + hand(104,41,6)},
+  /* relatório na mão e ajustando os óculos pra analisar */
+  analyze: {armL:"M28 66Q13 74 16 88", handL:[17,90], armR:"M92 64Q106 52 90 47", handR:[88,46],
+    eyes:"squint", gaze:[-2,1.2], brows:"oneUp", mouth:"thoughtful",
+    propFront:'<g class="paper-flutter"><g transform="rotate(-6 17 72)">'
+      + '<rect x="3" y="49" width="29" height="45" rx="3" fill="#ffffff" stroke="#263238" stroke-width="3"/>'
+      + '<path class="paper-line" style="animation-delay:.1s" d="M8 59h19" stroke="#9db3a5" stroke-width="3" stroke-linecap="round"/>'
+      + '<path class="paper-line" style="animation-delay:.35s" d="M8 66h19" stroke="#9db3a5" stroke-width="3" stroke-linecap="round"/>'
+      + '<path class="paper-line" style="animation-delay:.6s" d="M8 73h13" stroke="#9db3a5" stroke-width="3" stroke-linecap="round"/>'
+      + '<circle cx="17.5" cy="85" r="6" fill="none" stroke="#dce5dc" stroke-width="4"/>'
+      + '<circle cx="17.5" cy="85" r="6" fill="none" stroke="#0c7a4d" stroke-width="4" stroke-dasharray="24 38" transform="rotate(-90 17.5 85)"/></g>'
+      + hand(17,90,6) + '</g>'},
+  /* os dois braços pra cima, pulando de alegria */
+  celebrate: {armL:"M28 66Q12 56 10 40", handL:[10,37], armR:"M92 64Q108 54 110 38", handR:[110,35],
+    eyes:"happy", brows:"up", mouth:"open",
+    propFront: sparkle(13,22,.85,"#b8e62e",0) + sparkle(105,13,.7,"#f0a83c",.4)
+      + sparkle(114,62,.55,"#0c7a4d",.9) + sparkle(7,64,.5,"#f0a83c",1.2)}
+};
+function coinEyes(p){
+  if(p.eyes==="happy")
+    return '<path d="M39 54Q47 45 55 54M65 54Q73 45 81 54" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/>';
+  if(p.eyes==="star")
+    return '<polygon class="star-eye" fill="#e07b12" stroke="#7a4d05" stroke-width="1.4" stroke-linejoin="round" '
+      + 'points="47,44 49.2,49.8 55.4,50.2 50.6,54 52.2,60 47,56.6 41.8,60 43.4,54 38.6,50.2 44.8,49.8"/>'
+      + '<polygon class="star-eye" style="animation-delay:.35s" fill="#e07b12" stroke="#7a4d05" stroke-width="1.4" stroke-linejoin="round" '
+      + 'points="73,44 75.2,49.8 81.4,50.2 76.6,54 78.2,60 73,56.6 67.8,60 69.4,54 64.6,50.2 70.8,49.8"/>';
+  var g = p.gaze || [0,0];
+  var pupils = '<g class="gaze" transform="translate('+g[0]+' '+g[1]+')">'
+    + '<g class="eye"><circle cx="47" cy="52" r="4.2" fill="#263238"/><circle cx="48.5" cy="50.5" r="1.3" fill="#ffffff"/></g>'
+    + '<g class="eye"><circle cx="73" cy="52" r="4.2" fill="#263238"/><circle cx="74.5" cy="50.5" r="1.3" fill="#ffffff"/></g></g>';
+  if(p.eyes==="squint")
+    pupils += '<path d="M39 47.5Q47 44.5 55 47.5M65 47.5Q73 44.5 81 47.5" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round"/>';
+  return pupils;
+}
+function coinBrows(kind){
+  var paths = {
+    up:"M40 35Q47 31 54 35M66 35Q73 31 80 35",
+    determined:"M40 34L54 40.5M80 34L66 40.5",
+    concentrated:"M40 36L54 39.5M80 36L66 39.5",
+    oneUp:"M40 33Q47 29 54 33M66 37.5Q73 34 80 37.5"
+  };
+  return '<path d="'+(paths[kind]||paths.up)+'" fill="none" stroke="#263238" stroke-width="2.8" stroke-linecap="round"/>';
+}
+function coinMouth(kind){
+  var mouths = {
+    smile:'<path d="M50 70Q60 79 70 70" fill="none" stroke="#7a4d05" stroke-width="3.5" stroke-linecap="round"/>',
+    grin:'<path d="M47 67Q60 84 73 67Q60 73.5 47 67Z" fill="#7a2e1d"/>'
+      + '<ellipse cx="60" cy="74.5" rx="5" ry="3" fill="#ff8a7a"/>',
+    open:'<ellipse cx="60" cy="72" rx="8" ry="9.5" fill="#7a2e1d"/>'
+      + '<ellipse cx="60" cy="76.5" rx="4.8" ry="3.2" fill="#ff8a7a"/>',
+    ooh:'<circle cx="60" cy="72" r="4.6" fill="#7a2e1d"/>',
+    tongue:'<path d="M50 69Q60 78 70 69" fill="none" stroke="#7a4d05" stroke-width="3.5" stroke-linecap="round"/>'
+      + '<ellipse cx="66.5" cy="74" rx="3.8" ry="5" fill="#ff8a7a" stroke="#d96a5a" stroke-width="1.2" transform="rotate(14 66.5 74)"/>',
+    determined:'<path d="M52 74.5Q60 71.5 68 74.5" fill="none" stroke="#7a4d05" stroke-width="3.5" stroke-linecap="round"/>',
+    thoughtful:'<path d="M54 74.5Q61 72 68 74.5" fill="none" stroke="#7a4d05" stroke-width="3.5" stroke-linecap="round"/>'
+  };
+  return '<g class="mouth-base">'+(mouths[kind]||mouths.smile)+'</g>'
+    + '<g class="mouth-talk"><ellipse cx="60" cy="72" rx="6.5" ry="7" fill="#7a2e1d"/>'
+    + '<ellipse cx="60" cy="75.5" rx="4" ry="2.6" fill="#ff8a7a"/></g>';
+}
+function coinLegs(kind){
+  var shoe = function(cx, cy, rot){
+    return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="11" ry="5.5" fill="#0c7a4d"'
+      + (rot ? ' transform="rotate('+rot+' '+cx+' '+cy+')"' : '') + '/>';
+  };
+  if(kind==="planted")
+    return '<g class="leg-l"><path d="M46 94L40 106" stroke="#7a4d05" stroke-width="5" stroke-linecap="round"/>' + shoe(36,110) + '</g>'
+      + '<g class="leg-r"><path d="M74 94L80 106" stroke="#7a4d05" stroke-width="5" stroke-linecap="round"/>' + shoe(84,110) + '</g>';
+  if(kind==="kick")
+    return '<g class="leg-l"><path d="M48 94v13" stroke="#7a4d05" stroke-width="5" stroke-linecap="round"/>' + shoe(43,111) + '</g>'
+      + '<g class="leg-r"><path d="M72 94Q84 98 83 106" stroke="#7a4d05" stroke-width="5" fill="none" stroke-linecap="round"/>' + shoe(85,109,-18) + '</g>';
+  return '<g class="leg-l"><path d="M48 94v13" stroke="#7a4d05" stroke-width="5" stroke-linecap="round"/>' + shoe(43,111) + '</g>'
+    + '<g class="leg-r"><path d="M72 94v13" stroke="#7a4d05" stroke-width="5" stroke-linecap="round"/>' + shoe(77,111) + '</g>';
+}
+function coinSVG(pose){
+  var p = POSES[pose] || POSES.wave;
+  return '<svg class="coin-svg pose-'+pose+'" viewBox="0 0 120 124" aria-hidden="true" focusable="false">'
+    + '<g class="coin-body">'
+    + coinLegs(p.legs)
+    + (p.propBack || "")
+    + '<g class="arm-l"><path d="'+p.armL+'" fill="none" stroke="#c98a0e" stroke-width="6" stroke-linecap="round"/>'
+    + hand(p.handL[0], p.handL[1]) + '</g>'
+    + '<g class="arm-r"><path d="'+p.armR+'" fill="none" stroke="#c98a0e" stroke-width="6" stroke-linecap="round"/>'
+    + hand(p.handR[0], p.handR[1]) + (p.extraArmR || "") + '</g>'
+    + '<circle cx="60" cy="56" r="40" fill="#f7c948" stroke="#c98a0e" stroke-width="4"/>'
+    + '<circle cx="60" cy="56" r="32" fill="#ffd968" stroke="#e3a81c" stroke-width="2" stroke-dasharray="3 5"/>'
+    + '<ellipse cx="43" cy="33" rx="12" ry="6" fill="#ffffff" opacity=".45" transform="rotate(-28 43 33)"/>'
+    + '<text x="60" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#b97d0a" font-family="Manrope,sans-serif">R$</text>'
+    + '<circle cx="37" cy="68" r="6" fill="#ff9d76" opacity=".65"/>'
+    + '<circle cx="83" cy="68" r="6" fill="#ff9d76" opacity=".65"/>'
+    + coinBrows(p.brows)
+    + coinEyes(p)
+    + '<circle cx="47" cy="52" r="11.5" fill="rgba(255,255,255,.14)" stroke="#263238" stroke-width="3"/>'
+    + '<circle cx="73" cy="52" r="11.5" fill="rgba(255,255,255,.14)" stroke="#263238" stroke-width="3"/>'
+    + '<path d="M58.5 50Q60 46 61.5 50M35.5 50L24 44M84.5 50L96 44" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round"/>'
+    + coinMouth(p.mouth)
+    + (p.bowtie===false ? ""
+      : '<polygon points="60,98 43,89 43,107" fill="#0c7a4d"/>'
+        + '<polygon points="60,98 77,89 77,107" fill="#0c7a4d"/>'
+        + '<circle cx="60" cy="98" r="5" fill="#0a5c3b"/>')
+    + (p.propFront || "")
+    + '</g></svg>';
+}
+
+var TOUR = [
+  {view:"overview", target:"header.hero", pose:"wave", title:"Oi! Eu sou o Realzinho",
+   text:"Sou a moedinha oficial daqui. Em menos de um minuto te mostro como controlar teu dinheiro neste site. Bora?"},
+  {view:"overview", target:".kpis", pose:"present", title:"O mês num relance",
+   text:"Aqui tu vê <b>receitas, despesas, saldo do mês</b> e o que ainda tá pendente. Usa as setinhas ali em cima pra passear pelos meses."},
+  {view:"overview", target:"#chartCard", pose:"chart", title:"Gráficos que contam a história",
+   text:"À esquerda, <b>receitas contra despesas</b> nos últimos 6 meses. À direita, pra onde o dinheiro foi, <b>categoria por categoria</b>."},
+  {view:"tx", target:"#txFormCard", pose:"write", title:"Lança receita e despesa aqui",
+   text:"Escolhe o tipo, descreve, põe valor, categoria e data. Conta que se repete todo mês? Usa o <b>Repetir</b> que eu crio os próximos meses pra ti."},
+  {view:"tx", target:"#txListCard", pose:"search", title:"Acha, edita e faz backup",
+   text:"Busca e filtra teus lançamentos, edita no lápis e exclui no X. E o mais importante: <b>Exportar backup</b> guarda tudo num arquivo teu — depois é só <b>Importar</b> pra voltar."},
+  {view:"budget", target:"#budgetCard", pose:"guard", title:"Um teto pra cada categoria",
+   text:"Define quanto tu quer gastar no máximo por categoria e aperta Enter. A barrinha avisa quando tu chega perto do limite — e grita se estourar."},
+  {view:"budget", target:"#goalsCol", pose:"goal", title:"Metas pra guardar de verdade",
+   text:"Notebook, curso, reserva de emergência: cria a meta, vai guardando aos poucos e vê a barra andar até bater o alvo."},
+  {view:"report", target:"#reportGrid", pose:"analyze", title:"Relatórios sem complicação",
+   text:"Taxa de economia, gasto médio por dia, maior despesa e o ranking de categorias. Dá até pra <b>copiar o resumo do mês</b> e colar onde quiser."},
+  {view:"overview", target:"header.hero", pose:"celebrate", title:"Prontinho, tu já sabe tudo!",
+   text:"Agora apaga os dados de exemplo, lança teus números de verdade e deixa comigo: eu fico aqui no cantinho se precisar rever o tutorial."}
+];
+var tourStep = 0, tourOpen = false, tourTarget = null;
+
+function clearTourHighlight(){
+  if(tourTarget){ tourTarget.classList.remove("tour-highlight"); tourTarget = null; }
+}
+function goTourStep(i){
+  var prevStep = tourStep;
+  tourStep = Math.max(0, Math.min(TOUR.length-1, i));
+  var step = TOUR[tourStep];
+  clearTourHighlight();
+  switchView(step.view, true);
+  $("tourCoin").innerHTML = coinSVG(step.pose);
+  /* ele entra pulando na pose nova (e girando na comemoração final) */
+  var coinWrap = $("tourCoin"), copy = $("tourCopy");
+  coinWrap.className = "tour-coin"; copy.className = "tour-copy";
+  void coinWrap.offsetWidth;
+  coinWrap.className = "tour-coin pop" + (tourStep<prevStep ? " pop-back" : "")
+    + (step.pose==="celebrate" ? " pop-big" : "");
+  copy.className = "tour-copy swap" + (tourStep<prevStep ? " swap-back" : "");
+  $("tourTitle").textContent = step.title;
+  $("tourText").innerHTML = step.text;
+  $("tourCount").textContent = "Passo "+(tourStep+1)+" de "+TOUR.length;
+  $("tourDots").innerHTML = TOUR.map(function(_,j){
+    return '<i class="'+(j===tourStep?"on":"")+'"></i>';
+  }).join("");
+  $("tourBack").disabled = tourStep===0;
+  $("tourNext").textContent = tourStep===TOUR.length-1 ? "Bora começar!" : "Próximo";
+  $("tourSkip").style.display = tourStep===TOUR.length-1 ? "none" : "";
+  var card = $("tourCard");
+  card.classList.remove("talking");
+  void card.offsetWidth;
+  card.classList.add("talking");
+  /* fala por um instante e depois segura a expressão da pose */
+  clearTimeout(card._talkTimer);
+  card._talkTimer = setTimeout(function(){ card.classList.remove("talking"); }, 1150);
+  var confetti = $("tourConfetti");
+  confetti.innerHTML = "";
+  if(step.pose==="celebrate"){
+    var colors = ["#b8e62e","#f7c948","#0c7a4d","#ff8a7a","#2563eb"];
+    var pieces = "";
+    for(var k=0;k<28;k++){
+      pieces += '<i style="left:'+(Math.random()*96)+'%;background:'+colors[k%colors.length]
+        +';animation-delay:'+(Math.random()*0.5)+'s"></i>';
+    }
+    confetti.innerHTML = pieces;
+  }
+  var el = document.querySelector(step.target);
+  if(el){
+    tourTarget = el;
+    el.classList.add("tour-highlight");
+    setTimeout(function(){
+      if(tourOpen && tourTarget===el){
+        el.scrollIntoView({block: step.target==="header.hero" ? "start" : "center", behavior:"smooth"});
+      }
+    }, 70);
+  }
+}
+function startTour(){
+  tourOpen = true;
+  tourStep = 0;
+  $("tourGreet").hidden = true;
+  $("tourLauncher").hidden = true;
+  $("tourOverlay").hidden = false;
+  $("tourCard").hidden = false;
+  goTourStep(0);
+  $("tourNext").focus();
+}
+function endTour(finished){
+  tourOpen = false;
+  clearTourHighlight();
+  $("tourOverlay").hidden = true;
+  $("tourCard").hidden = true;
+  $("tourLauncher").hidden = false;
+  if(finished) toast("Tutorial concluído. Bora organizar esse dinheiro!");
+}
+$("coinBtn").addEventListener("click", startTour);
+$("heroTutorial").addEventListener("click", startTour);
+$("greetStart").addEventListener("click", startTour);
+$("greetLater").addEventListener("click", function(){ $("tourGreet").hidden = true; });
+$("tourNext").addEventListener("click", function(){
+  if(tourStep===TOUR.length-1) endTour(true); else goTourStep(tourStep+1);
+});
+$("tourBack").addEventListener("click", function(){ goTourStep(tourStep-1); });
+$("tourSkip").addEventListener("click", function(){ endTour(false); });
+document.addEventListener("keydown", function(e){
+  if(!tourOpen) return;
+  if(e.key==="Escape") endTour(false);
+  else if(e.key==="ArrowRight") $("tourNext").click();
+  else if(e.key==="ArrowLeft" && tourStep>0) goTourStep(tourStep-1);
+});
+$("launcherCoin").innerHTML = coinSVG("wave");
+setTimeout(function(){ if(!tourOpen) $("tourGreet").hidden = false; }, 900);
 
 /* início */
 resetForm();
